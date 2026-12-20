@@ -32,7 +32,7 @@
     box-sizing: border-box !important;
     isolation: isolate;
     padding-left: var(--rail, 0px) !important;
-    background: #151515 !important;
+    background: #111 !important;
   }
 
   & main::after {
@@ -45,7 +45,7 @@
       radial-gradient(#00000020 0.8px, transparent 1px) center / 4px 4px,
       radial-gradient(ellipse 46% 33% at calc(50% + var(--rail, 0px) / 2) 35%, #0008, transparent),
       linear-gradient(#0003, #0002 55%, #0004),
-      var(--write-only-scene) center 74% / cover;
+      var(--write-only-scene) center 74% / cover #151515;
   }
 
   @media (min-width: 1060px) {
@@ -374,5 +374,31 @@ html.wo-thread-loading::before {
     background: #ffffff21 !important;
     color: #ffffffa6 !important;
     opacity: 1 !important;
+  }
+}
+
+
+/* Keep the artwork inside the workspace. The fixed rim also masks scrolling content. */
+@media (min-width:1060px) {
+  .write-only-home {
+    & main::after, &.wo-loading::after {
+      inset:8px 8px 8px var(--rail,8px);
+      border-radius:16px;
+    }
+    &:not(.wo-thread-loading)::before {
+      content:"";
+      position:fixed;
+      inset:8px 8px 8px var(--rail,8px);
+      border-radius:16px;
+      box-shadow:0 0 0 24px #111,inset 0 0 0 1px #ffffff13;
+      pointer-events:none;
+      z-index:4;
+    }
+    &.wo-native main {padding-block:8px !important}
+    @media (prefers-reduced-motion:no-preference) {
+      &:not(.wo-resizing) main::after, &:not(.wo-resizing)::before {
+        transition:left 220ms cubic-bezier(.2,.8,.2,1);
+      }
+    }
   }
 }

@@ -15,7 +15,9 @@ const paths = {
   save: "M5 4Q5 2 7 2H17Q19 2 19 4V22L12 17L5 22Z",
   search: "M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22",
   arrow: "M5 19L19 5M7 5H19V17",
-  chat: "M21 11A9 9 0 0 1 9 20L3 22L4 16A9 9 0 1 1 21 11Z",
+  down: "M6 9L12 15L18 9",
+  archive: "M3 4H21V9H3ZM5 9V20H19V9M10 13H14",
+  profile: "M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21V19Q4 14 12 14T20 19V21",
   picture: "M3 3H21V21H3ZM3 17L9 11L14 16L17 13L21 17M16 7A1.5 1.5 0 1 0 16 10A1.5 1.5 0 1 0 16 7",
   copy: "M8 8H21V21H8ZM4 16H3V3H16V4",
   close: "M6 6L18 18M18 6L6 18"
@@ -28,23 +30,25 @@ panel.innerHTML = `
 :host {all:initial;color-scheme:dark;font:14px system-ui;color:#fafafa}
 * {box-sizing:border-box}
 [hidden]{display:none!important}
-aside,.glass,dialog{background:linear-gradient(135deg,#242424de,#111111dd);border:1px solid #ffffff26;
+.glass,dialog{background:linear-gradient(135deg,#242424de,#111111dd);border:1px solid #ffffff26;
  backdrop-filter:blur(24px) saturate(120%);box-shadow:inset 0 1px #ffffff12,0 12px 48px #0003;border-radius:24px}
 aside,.glass{position:fixed;z-index:5}
 :host([data-loading]) :is(aside,#open){z-index:2147483647}
-aside{inset:0 auto 0 0;width:min(var(--wo-width,270px),92vw);background:linear-gradient(150deg,#191919a6,#0b0b0b98 56%,#111111b4);
-backdrop-filter:blur(14px) saturate(110%);
-border:0;border-right:1px solid #ffffff26;border-radius:0;box-shadow:inset -1px 0 #ffffff08,6px 0 30px #0001;display:flex;flex-direction:column;padding:18px 13px}
- :host([data-reading]) aside {
-  backdrop-filter:none;
-  background:linear-gradient(145deg,#24242483,#121212b0);
-}
-header,label,footer{display:flex;align-items:center;gap:9px}
-header{justify-content:space-between;margin:0 2px 18px 8px}
-.brand{width:22px;height:22px;fill:currentColor;stroke:none}
+aside{inset:0 auto 0 0;width:min(var(--wo-width,270px),92vw);background:#111;
+display:flex;flex-direction:column;padding:6px;color:#cacaca;font:14px/20px system-ui}
+header,label{display:flex;align-items:center;gap:6px}
+header{justify-content:space-between;margin-bottom:12px}
+aside header{gap:4px;margin-bottom:9px;color:#bbb}
+aside header button{padding:10px}
+#brand{margin-right:auto;color:#fafafa;font-size:18px;font-weight:600;letter-spacing:-.6px;gap:7px}
+#brand svg{width:14px;color:#aaa}
+#brand .brand{width:19px;height:19px;fill:currentColor;color:white;stroke:none}
+#options{position:fixed;inset:52px auto auto 10px;margin:0;padding:5px;width:200px;
+background:#222;color:#eee;border:1px solid #ffffff1a;border-radius:14px;box-shadow:0 10px 24px #0005}
+#options>*{width:100%}
 button,a,input{font:inherit;color:inherit;background:transparent;border:none}
-button,a{display:flex;align-items:center;text-align:left;gap:11px;padding:10px;border-radius:12px;cursor:pointer;text-decoration:none}
-button:hover,a:hover,.primary{background:#ffffff14}
+button,a{display:flex;align-items:center;text-align:left;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,.primary{background:#ffffff13;color:#f5f5f5}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffffff}
 svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .glass{top:18px;padding:11px}
@@ -57,17 +61,21 @@ svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.7;stroke
 #choices span{display:block;aspect-ratio:16/10;background:#181818 center/cover;border-radius:9px;margin-bottom:6px}
 @media(max-width:700px){#choices{grid-template-columns:repeat(2,1fr)}}
 
-label{background:#00000030;border:1px solid #ffffff18;padding:8px 11px;border-radius:14px;color:#d4d4d4;margin:12px 0 4px}
+label{background:#222;border:1px solid #ffffff20;padding:7px 10px;border-radius:10px;margin:0 4px 10px}
 input{width:100%;min-width:0}
-input::placeholder{color:#d0d0d0}
-section{overflow:auto;flex:1;scrollbar-width:thin}
-h3{font-size:12px;color:#d0d0d0;margin:23px 10px 7px;font-weight:550}
-p{font-size:13px;color:#d6d6d6;line-height:1.5;margin:6px 10px}
-section button,section a{width:100%;font-size:13px}
+input::placeholder{color:#aaa}
+label:focus-within{border-color:#aaa}
+label input:focus-visible{outline:none}
+section{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#444 transparent}
+h3{font:500 14px/20px system-ui;color:#aaa;margin:24px 0 2px}
+h3 button{gap:4px;padding-block:6px}
+h3 svg{width:14px}
+h3 button[aria-expanded=false] svg{transform:rotate(-90deg)}
+p{font-size:13px;color:#969696;line-height:1.5;margin:6px 10px}
+section button,section a{width:100%}
 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-section svg{width:15px;color:#d6d6d6}
-footer{border-top:1px solid #ffffff1a;padding-top:8px;margin-top:8px}
-footer a{width:100%;justify-content:space-between}
+.draft-row .action svg{width:15px}
+@media(hover:hover){.draft-row:not(:hover,:focus-within) .action{opacity:0}}
 dialog{width:min(540px,94vw);color:white;padding:20px;background:#191919c9}
 dialog::backdrop{background:#00000059;backdrop-filter:blur(5px)}
 .draft-row{display:flex;align-items:center}
@@ -83,41 +91,68 @@ aside[inert]{transform:translateX(-102%);visibility:hidden}
 #resize{position:absolute;right:-5px;top:0;width:11px;height:100%;cursor:col-resize;touch-action:none}
 #resize:is(:hover,:focus-visible,:active)::after{content:"";position:absolute;inset:0 4px;background:#fff7}
 @media(prefers-reduced-motion:reduce){aside,#open{transition:none}}
-#tools{display:flex;justify-content:space-between;align-items:center;margin:15px 0 0}
-#tools h3{margin:0 8px;white-space:nowrap}
-#total{font-weight:400;margin-left:4px}
-#import{font-size:12px;padding:7px 9px;color:#eee}
-#threads a[aria-current],#profile[aria-current]{background:#ffffff1f}
-#write{margin-bottom:4px}
-#profile{font-size:13px;color:#ddd}
-#profile svg{transform:rotate(45deg)}
+#threads a[aria-current],#profile[aria-current]{background:#ffffff13;color:white}
+#more{color:#aaa}
 </style>
 <button class="glass" id="open" aria-label="Open sidebar">${icon("sidebar")}</button>
 
 <aside aria-label="Writing sidebar">
 <div id="resize" role="separator" aria-orientation="vertical" aria-label="Sidebar width" tabindex="0" aria-valuemin="220" aria-valuemax="480" title="Drag to resize · Double-click to reset"></div>
-<header><svg class="brand" aria-label="X" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M18.9 2H22L14.4 10.7L23.3 22H16.3L10.8 14.8L4.5 22H1.3L9.3 12.9L0.8 2H8L13 8.6Z M17.4 20H19.3L7 3.9H4.9Z"/></svg>
+<header><button id="brand" popovertarget="options" aria-label="Writer options"><svg class="brand" aria-label="X" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M18.9 2H22L14.4 10.7L23.3 22H16.3L10.8 14.8L4.5 22H1.3L9.3 12.9L0.8 2H8L13 8.6Z M17.4 20H19.3L7 3.9H4.9Z"/></svg>
+Writer ${icon("down")}</button>
+<button id="search" aria-label="Search drafts and posts" aria-expanded="false" aria-controls="filter">${icon("search")}</button>
 <button id="collapse" aria-label="Close sidebar">${icon("sidebar")}</button></header>
-<a class="primary" href="/home" id="write">${icon("pen")} Back to writing</a>
-<button id="new">${icon("pen")} New post</button>
-
-<label>${icon("search")}<input type="search" placeholder="Search" aria-label="Search drafts and posts"></label>
-<section><h3>Drafts</h3><div id="drafts"></div>
-<div id="tools"><h3>My posts <small id="total"></small></h3></div>
-
-<div id="threads"></div>
-<button id="more" hidden>Show more</button>
-<a id="profile">Browse my posts ${icon("arrow")}</a></section>
-<button id="import">Import X archive</button>
-<input id="files" type="file" accept=".js,.json" multiple hidden>
+<label id="filter" hidden>${icon("search")}<input type="search" placeholder="Search drafts and posts" aria-label="Search drafts and posts"></label>
+<button class="primary" id="new">${icon("pen")} New post</button>
+<a href="/home" id="write">${icon("pen")} Back to writing</a>
+<a id="profile">${icon("profile")} My profile</a>
+<section>
+<h3><button aria-expanded="true" aria-controls="drafts">Drafts ${icon("down")}</button></h3>
+<div id="drafts"></div>
+<h3><button aria-expanded="true" aria-controls="posts">My posts ${icon("down")}</button></h3>
+<div id="posts"><div id="threads"></div>
+<button id="more" hidden>Show more</button></div>
+</section>
+<div id="options" popover>
 <button id="wallpapers">${icon("picture")} Backgrounds</button>
-<footer><a href="/compose/post/unsent/drafts">X drafts</a></footer>
+<a href="/compose/post/unsent/drafts">${icon("save")} X drafts</a>
+<button id="import">${icon("archive")} Import X archive</button>
+</div>
+<input id="files" type="file" accept=".js,.json" multiple hidden>
 </aside>
 <dialog id="gallery" aria-label="Backgrounds">
 <header>Backgrounds<button id="dismiss" aria-label="Close backgrounds">${icon("close")}</button></header>
 <div id="choices"></div>
 </dialog>
 <div id="notice" role="status" hidden></div>`;
+
+get("#options").onclick = () => get("#options").hidePopover();
+for (const button of panel.querySelectorAll("h3 button")) {
+  const list = get("#" + button.getAttribute("aria-controls"));
+  button.onclick = () => {
+    list.hidden = !list.hidden;
+    button.setAttribute("aria-expanded", String(!list.hidden));
+  };
+}
+
+function toggleSearch() {
+  const filter = get("#filter");
+  const input = get("input");
+  filter.hidden = !filter.hidden;
+  get("#search").setAttribute("aria-expanded", String(!filter.hidden));
+  if (filter.hidden) {
+    input.value = "";
+    input.oninput();
+    get("#search").focus();
+  } else {
+    for (const button of panel.querySelectorAll('h3 button[aria-expanded="false"]')) button.click();
+    input.focus();
+  }
+}
+get("#search").onclick = toggleSearch;
+get("input").onkeydown = event => {
+  if (event.key === "Escape") toggleSearch();
+};
 
 function layout() {
   get("aside").inert = !expanded;
@@ -268,7 +303,7 @@ function renderLibrary() {
       row.type === type && (!query || row.text.toLowerCase().includes(query))
     );
     if (type === "threads") {
-      get("#total").textContent = rows.length || "";
+      get('[aria-controls="posts"]').setAttribute("aria-label", "My posts, " + rows.length);
       get("#more").hidden = rows.length <= visibleThreads;
       rows.splice(visibleThreads);
     }
@@ -287,7 +322,7 @@ function renderLibrary() {
         link.dataset.post = row.id;
         if (location.pathname.toLowerCase() === link.pathname) link.setAttribute("aria-current", "page");
       }
-      link.innerHTML = icon(isDraft ? "pen" : "chat") + "<span></span>";
+      link.innerHTML = (isDraft ? icon("pen") : "") + "<span></span>";
       link.lastChild.textContent = row.text || "Untitled draft";
       link.title = isDraft ? row.text : "Read post and replies";
       list.append(isDraft ? draftRow(row, link) : link);
