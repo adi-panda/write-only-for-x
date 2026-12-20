@@ -1,4 +1,4 @@
-Write Only for X 3.4.0
+Write Only for X 3.4.1
 
 If upgrading, reload Write Only for X in chrome://extensions and refresh any existing X tabs to stop older content scripts. To install for the first time, enable Developer mode, choose Load unpacked and select the unzipped WriteOnly folder. Keep the folder in place.
 
@@ -6,7 +6,7 @@ On Home, click the sidebar icon to show or hide your library. Drag the right edg
 
 Write in the main X composer. Post publishes through X. Save draft stores the text locally and leaves it in the composer. On narrow screens use the bookmark icon beside Post. Pick a draft in the sidebar to resume it. Save draft updates that copy. New post saves nonempty text before clearing the composer. Use the copy icon to copy text, or the × and Delete? controls to remove a draft. Posting does not delete a saved copy. Only text is saved. Media, polls and scheduling stay with X. The X drafts link opens X’s separate draft library.
 
-My profile opens your own X profile in the current tab. As you browse its Posts tab, the sidebar remembers original posts X renders. It filters replies and reposts using the author and reply labels. The sidebar is a local list of shortcuts, not a complete account history. Old shortcuts can remain after a post is deleted.
+After you publish from Home, My posts uses X’s confirmation link or a matching newly rendered post to add a shortcut. If neither appears, visit My profile to pick it up. My profile opens your own X profile in the current tab. As you browse its Posts tab, the sidebar remembers original posts X renders. It filters replies and reposts using the author and reply labels. The sidebar is a local list of shortcuts, not a complete account history. Old shortcuts can remain after a post is deleted.
 
 Selecting a shortcut opens the native X conversation in the same tab. X loads the replies, media and controls. The extension does not start a background sync, open helper tabs, or request a second copy of a conversation. Links already on the page use X’s navigation. Other shortcuts may require a normal page load.
 

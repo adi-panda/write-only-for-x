@@ -58,3 +58,72 @@ function watchProfile(column) {
   profileObserver.observe(column, {childList:true, subtree:true});
   if (loaded) collectThreads(column.querySelectorAll("article"));
 }
+
+// X clears the Home editor before its confirmation appears. Keep the text
+// in memory only until X supplies a permalink or renders the published post.
+let pendingPublish;
+let publishTimeout;
+const publishObserver = new MutationObserver(records => {
+  if (!currentComposer?.isConnected || !["/", "/home", "/home/"].includes(location.pathname)) {
+    return stopPublishWatch();
+  }
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      const alert = '[data-testid="toast"], [role="alert"], [role="status"]';
+      const toast = node.closest(alert) || node.querySelector(alert);
+      if (toast && /failed|not sent|wasn.t sent|couldn.t send|something went wrong/i.test(toast.textContent)) {
+        return stopPublishWatch();
+      }
+      const link = toast?.querySelector('a[href*="/status/"]');
+      const match = link?.pathname.match(/^\/(\w+|i\/web)\/status\/(\d+)\/?$/i);
+      if (match && link.origin === location.origin && !link.closest("article")) {
+        const author = match[1].toLowerCase();
+        if ([account, "i", "i/web"].includes(author)) {
+          return rememberPublished(match[2]);
+        }
+      }
+
+      // Some X layouts insert the new post without a linked notification.
+      const post = node.closest("article") || node.querySelector("article");
+      if (!post || !currentColumn?.contains(post)) continue;
+      const entry = readArticle(post);
+      if (entry?.author === account && entry.date >= pendingPublish.date - 2000 &&
+          entry.text.trim() === pendingPublish.text && !isReply(post)) {
+        return rememberPublished(entry.id);
+      }
+    }
+  }
+});
+
+function stopPublishWatch() {
+  publishObserver.disconnect();
+  clearTimeout(publishTimeout);
+  pendingPublish = null;
+}
+
+function rememberPublished(id) {
+  const {author, text, date} = pendingPublish;
+  stopPublishWatch();
+  if (author !== account) return;
+  const row = {type:"threads", original:true, id, text, date};
+  const key = keyFor(row);
+  if (!items[key]) store.set({[key]:row});
+}
+
+function watchPublish() {
+  const target = editor();
+  if (!target || !account || postButton?.matches(':disabled,[aria-disabled="true"]')) return;
+  stopPublishWatch();
+  pendingPublish = {author:account, text:target.innerText.trim() || "Media post", date:Date.now()};
+  publishObserver.observe(document.body, {childList:true, subtree:true});
+  publishTimeout = setTimeout(stopPublishWatch, 30000);
+}
+
+document.addEventListener("click", event => {
+  if (event.target.closest('[data-write-only="form"] [data-testid="tweetButtonInline"]')) watchPublish();
+}, true);
+document.addEventListener("keydown", event => {
+  if (event.key === "Enter" && (event.metaKey || event.ctrlKey) &&
+      event.target.closest('[data-write-only="form"] [contenteditable="true"]')) watchPublish();
+}, true);

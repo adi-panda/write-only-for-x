@@ -356,6 +356,7 @@ function syncAccount(profile, accountControl) {
   const handle = profile?.pathname.split("/")[1] || accountControl?.textContent.match(/@(\w+)$/)?.[1];
   const name = (handle || "").toLowerCase();
   if (account !== name) {
+    stopPublishWatch();
     account = name;
     visibleThreads = 50;
     libraryChanged = true;

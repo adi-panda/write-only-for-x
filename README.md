@@ -16,7 +16,7 @@ To update, replace the files in the same extension folder, click **Reload** on t
 ## Writing and reading
 
 - **Post** uses X’s normal publishing controls. **Save draft** keeps a local text copy. Attachments, polls and scheduling stay with X.
-- **My profile** opens your profile. The sidebar remembers original posts as X loads them. Use **Import X archive** for older posts. There’s no background sync.
+- After publishing from Home, the sidebar adds a shortcut when X shows a confirmation link or a matching new post. If a shortcut is missing, **My profile** opens your profile. The sidebar remembers original posts as X loads them. Use **Import X archive** for older posts. There’s no background sync.
 - Drag the sidebar edge to resize it or double-click to reset it. Open the **Writer** menu and choose **Backgrounds** for seven still illustrations or plain charcoal.
 
 ## Privacy and development
