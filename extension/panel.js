@@ -31,6 +31,7 @@ panel.innerHTML = `
 aside,.glass,dialog{background:linear-gradient(135deg,#242424de,#111111dd);border:1px solid #ffffff26;
  backdrop-filter:blur(24px) saturate(120%);box-shadow:inset 0 1px #ffffff12,0 12px 48px #0003;border-radius:24px}
 aside,.glass{position:fixed;z-index:5}
+:host([data-loading]) :is(aside,#open){z-index:2147483647}
 aside{inset:0 auto 0 0;width:min(var(--wo-width,270px),92vw);background:linear-gradient(150deg,#191919a6,#0b0b0b98 56%,#111111b4);
 backdrop-filter:blur(14px) saturate(110%);
 border:0;border-right:1px solid #ffffff26;border-radius:0;box-shadow:inset -1px 0 #ffffff08,6px 0 30px #0001;display:flex;flex-direction:column;padding:18px 13px}
@@ -387,7 +388,6 @@ get("aside").addEventListener("click", async event => {
       return notice("Couldn’t save this text. Copy it before leaving.");
     }
   }
-  startTransition();
   const nativeLink = document.querySelector(`a[href="${CSS.escape(path)}" i]:not([target="_blank"])`);
   if (nativeLink) nativeLink.click();
   else location.assign(path);

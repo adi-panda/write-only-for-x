@@ -10,16 +10,21 @@ let editorNode;
 let postButton;
 let scheduled = false;
 
-// Keep the wallpaper in view until the destination's native content exists.
+// Cover X's initial splash only after navigation starts.
 // Always uncover the page if X needs login, shows an error or takes too long.
 let transitionTimer;
+let previousArticle;
 function finishTransition() {
   clearTimeout(transitionTimer);
-  root.classList.remove("wo-loading");
+  previousArticle = null;
+  root.classList.remove("wo-loading", "wo-thread-loading");
+  host.removeAttribute("data-loading");
 }
 function startTransition() {
   clearTimeout(transitionTimer);
   root.classList.add("wo-loading");
+  root.classList.toggle("wo-thread-loading", location.pathname.includes("/status/"));
+  host.setAttribute("data-loading", "");
   transitionTimer = setTimeout(finishTransition, 4200);
 }
 function pageSkinned(path) {
@@ -75,7 +80,8 @@ function update() {
   if (currentPath && currentPath !== path && enabled && (home || native)) startTransition();
   if (currentPath && currentPath !== path && !home && !native && account) finishTransition();
   if (root.classList.contains("wo-loading")) {
-    const ready = home ? composer : column && column.querySelector('article, [data-testid="emptyState"], [data-testid="UserName"]');
+    const content = home ? composer : column && column.querySelector('article, [data-testid="emptyState"], [data-testid="UserName"]');
+    const ready = content && content !== previousArticle;
     if (!enabled || (activeMain && ready) || (column && !native && !home && account) ||
         document.querySelector('[role="dialog"], [data-testid="error-detail"], [data-testid="loginButton"]')) finishTransition();
   }
@@ -102,6 +108,8 @@ function update() {
   root.classList.toggle("wo-profile", Boolean(activeMain && profile && !tab));
   watchSurfaces(activeMain && native ? column : null);
   watchProfile(activeMain && profile && !tab ? column : null);
+  // X may unmount the old column before mounting the next one.
+  if (!activeMain && account && host.isConnected && root.classList.contains("wo-thread-loading")) return;
   showPanel(activeMain);
   if (!activeMain) return;
 
@@ -148,6 +156,13 @@ function markReply(control) {
     if (field.querySelector('[data-testid="tweetButtonInline"]')) {
       if (field.querySelector("article")) return;
       field.setAttribute("data-wo-reply", "");
+      // The square focus frame and bottom spacer sit OUTSIDE the form.
+      // Stop before the avatar row or any other timeline content.
+      for (let box = field.parentElement; box && box !== currentColumn; box = box.parentElement) {
+        if (box.matches('section, [data-testid="cellInnerDiv"]') ||
+            box.querySelector('article, [data-testid^="UserAvatar"], a[href]')) break;
+        box.setAttribute("data-wo-reply-wrap", "");
+      }
       return;
     }
     field = field.parentElement;
@@ -212,8 +227,19 @@ const pageObserver = new MutationObserver(onPageChange);
 pageObserver.observe(root, {childList:true, subtree:true});
 const accountObserver = new MutationObserver(scheduleUpdate);
 function checkRoute() {
-  if (currentPath !== location.pathname.toLowerCase()) scheduleUpdate();
+  if (currentPath === location.pathname.toLowerCase()) return;
+  scheduleUpdate();
 }
+window.navigation?.addEventListener("navigate", event => {
+  // X may change the URL before it replaces the previous post.
+  const next = new URL(event.destination.url).pathname;
+  previousArticle = null;
+  if (next !== location.pathname && /\/status\/\d+\/?$/.test(next) && currentColumn) {
+    const article = currentColumn.querySelector("article");
+    const permalink = article?.querySelector("time")?.closest("a");
+    if (permalink?.pathname !== next) previousArticle = article;
+  }
+});
 window.addEventListener("popstate", checkRoute);
 window.navigation?.addEventListener("currententrychange", checkRoute);
 update();

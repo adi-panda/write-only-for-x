@@ -1,4 +1,4 @@
-Write Only for X 3.3.0
+Write Only for X 3.3.1
 
 If upgrading, reload Write Only for X in chrome://extensions and refresh any existing X tabs to stop older content scripts. To install for the first time, enable Developer mode, choose Load unpacked and select the unzipped WriteOnly folder. Keep the folder in place.
 

@@ -243,6 +243,34 @@ html.wo-loading::after {
 }
 html.wo-loading {background-color:#171717 !important}
 
+/* Match the conversation column during slow loads, including full navigations. */
+html.wo-thread-loading::after {
+  background:linear-gradient(165deg,#141414e8,#101010f5),
+    var(--wo-wallpaper,none) center 74% / cover #151515;
+  pointer-events:auto;
+}
+html.wo-thread-loading::before {
+  content:"Opening conversation…";
+  position:fixed;
+  z-index:2147483647;
+  inset:76px 0 auto var(--rail,0px);
+  margin:auto;
+  width:min(758px, calc(100% - var(--rail,0px) - 48px));
+  height:240px;
+  color:#eee;
+  font:500 17px/24px system-ui;
+  --line:linear-gradient(#ffffff18,#ffffff18);
+  background:
+    radial-gradient(circle,#ffffff20 19px,transparent 20px) 0 57px / 40px 40px,
+    var(--line) 56px 62px / 124px 12px,
+    var(--line) 56px 84px / 82px 8px,
+    var(--line) 0 123px / 92% 13px,
+    var(--line) 0 148px / 62% 13px,
+    var(--line) 0 205px / 100% 1px;
+  background-repeat:no-repeat;
+  pointer-events:none;
+}
+
 .write-only-home #wo-save {
   display:inline-flex !important;
   align-items:center;
@@ -298,6 +326,17 @@ html.wo-loading {background-color:#171717 !important}
 
 /* Reply in place, keeping X's text selection, media and button states. */
 .write-only-home.wo-native [data-testid="primaryColumn"] {
+  & [data-wo-reply-wrap],
+  & [data-wo-reply-wrap]::before,
+  & [data-wo-reply-wrap]::after,
+  & [data-wo-reply-wrap] > div:not([data-wo-reply], [role], [data-testid], [data-wo-reply-wrap]),
+  & [data-wo-reply-wrap] > div:not([data-wo-reply], [data-wo-reply-wrap]) div:empty:not([role], [style*="background-image"]) {
+    background:transparent !important;
+    border-color:transparent !important;
+    outline:none !important;
+    box-shadow:none !important;
+  }
+  & [data-wo-reply-wrap] {border-width:0 !important}
   & [data-wo-reply] {
     background: #ffffff0c !important;
     border: 1px solid #ffffff1c !important;

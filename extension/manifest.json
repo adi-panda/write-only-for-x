@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Write Only for X",
-  "version": "3.3.0",
+  "version": "3.3.1",
   "description": "Center the native post composer and hide distractions on X Home. Click the extension to switch views.",
   "action": {
     "default_title": "Toggle write-only mode on X"
