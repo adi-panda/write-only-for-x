@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Write Only for X",
+  "version": "3.3.0",
+  "description": "Center the native post composer and hide distractions on X Home. Click the extension to switch views.",
+  "action": {
+    "default_title": "Toggle write-only mode on X"
+  },
+  "background": {
+    "service_worker": "toolbar.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://www.x.com/*",
+        "https://www.twitter.com/*"
+      ],
+      "css": [
+        "focus.css"
+      ],
+      "js": [
+        "panel.js", "history.js", "posts.js",
+        "drafts.js", "focus.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "night.png",
+        "amalfi.png",
+        "orbit.png",
+        "loft.png",
+        "signal.png",
+        "meadow.png",
+        "abyss.png"
+      ],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://www.x.com/*",
+        "https://www.twitter.com/*"
+      ]
+    }
+  ],
+  "permissions": [
+    "storage", "unlimitedStorage"
+  ]
+}

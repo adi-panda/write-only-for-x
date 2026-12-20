@@ -1,0 +1,339 @@
+.write-only-home {
+  & header[role="banner"],
+  & [data-testid="sidebarColumn"],
+  & [data-testid="DMDrawer"],
+  & [data-testid="BottomBar"],
+  & [data-testid="FloatingActionButtons_Tweet_Button"],
+  &:not(.wo-native) :is(main, [data-write-only="path"]) > :not([data-write-only], #write-only-open) {
+    display: none !important;
+  }
+
+  & main,
+  & [data-write-only="path"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  & main {
+    min-height: 100dvh !important;
+    padding: 24px 0 88px !important;
+    box-sizing: border-box !important;
+    isolation: isolate;
+    padding-left: var(--rail, 0px) !important;
+    background: #151515 !important;
+  }
+
+  & main::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(#00000020 0.8px, transparent 1px) center / 4px 4px,
+      radial-gradient(ellipse 46% 33% at calc(50% + var(--rail, 0px) / 2) 35%, #0008, transparent),
+      linear-gradient(#0003, #0002 55%, #0004),
+      var(--write-only-scene) center 74% / cover;
+  }
+
+  @media (min-width: 1060px) {
+    &.wo-expanded { --rail: var(--wo-width, 270px); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(.wo-resizing):not(.wo-native) main { transition: padding-left 220ms cubic-bezier(.2,.8,.2,1) !important; }
+  }
+  @media (max-height: 540px) {
+    & main { padding-block: 70px 110px !important; }
+  }
+
+  &:not(.wo-native) main::before {
+    content: "What’s on your mind today?";
+    font: 400 clamp(21px, 3vw, 26px)/36px system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    margin-bottom: 28px;
+    color: #fafafa;
+    text-shadow: 0 2px 16px #111111;
+  }
+
+  & [data-write-only="path"] {
+    background: transparent !important;
+    flex: none !important;
+  }
+
+  & [data-write-only="form"] {
+    box-sizing: border-box !important;
+    width: min(700px, 94vw, calc(100vw - var(--rail, 0px) - 32px)) !important;
+    flex: none !important;
+    padding: 10px clamp(12px, 2vw, 20px) 5px !important;
+    background: linear-gradient(145deg, #32323287, #13131395 50%, #131313a9) !important;
+    backdrop-filter: blur(12px) saturate(115%);
+    box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 24px #ffffff06, 0 14px 44px #0004;
+    border: 1px solid #ffffff38 !important;
+    border-radius: 22px !important;
+
+    transition: border-color 160ms;
+  }
+
+  & [data-write-only="form"]:focus-within {
+    border-color: #ffffff68 !important;
+  }
+
+  & [data-write-only="form"] [data-testid="tweetTextarea_0"] {
+    min-height: 54px !important;
+    caret-color: #ffffff;
+  }
+
+  & [data-write-only="form"] :is([contenteditable="true"], [data-contents], [data-text]) {
+    color: #fafafa !important;
+  }
+
+  & [data-write-only="form"] .DraftEditor-root {
+    font-size: 17px !important;
+    line-height: 24px !important;
+  }
+
+  & [data-write-only="form"] .public-DraftEditorPlaceholder-root {
+    color: #d2d2d2 !important;
+    pointer-events: none;
+  }
+
+  & [data-write-only="form"] .public-DraftEditorPlaceholder-inner {
+    display: none !important;
+  }
+
+  & [data-write-only="form"] .public-DraftEditorPlaceholder-root::before {
+    content: "Write a post…";
+    font: 400 17px/24px system-ui;
+  }
+
+  /* X paints the expanded controls on a separate, opaque sticky footer. */
+  & [data-write-only="form"] :is(
+    div:has([data-testid="tweetButtonInline"]),
+    div:has([data-testid="toolBar"]),
+    [data-testid="toolBar"],
+    [data-testid="toolBar"] div:not([role="button"]),
+    div[style*="background-color: rgb(0, 0, 0)"],
+    div[style*="background-color: rgb(255, 255, 255)"]
+  ) {
+    background-color: transparent !important;
+    border-color: #ffffff12 !important;
+  }
+
+  & [data-write-only="form"] :is(button, [role="button"]):not([data-testid="tweetButtonInline"]) :is(svg, span) {
+    color: #e2e2e2 !important;
+  }
+
+  & [data-write-only="form"] :is(button, [role="button"]):hover svg {
+    color: #ffffff !important;
+  }
+
+  & [data-write-only="form"] [data-testid="toolBar"] svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  & [data-write-only="form"] [data-testid="tweetButtonInline"] {
+    background: #f5f5f5 !important;
+    border-radius: 999px !important;
+    border: none !important;
+    min-width: 74px !important;
+    min-height: 34px !important;
+    cursor: pointer;
+  }
+
+  & [data-write-only="form"] [data-testid="tweetButtonInline"],
+  & [data-write-only="form"] [data-testid="tweetButtonInline"] * {
+    color: #161616 !important;
+  }
+
+  & [data-write-only="form"] [data-testid="tweetButtonInline"]:disabled {
+    opacity: .78 !important;
+    cursor: default;
+  }
+
+  & #write-only-open {
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: #333333;
+    color: white;
+    font: 600 17px system-ui;
+    text-decoration: none;
+    animation: write-only-load 0.35s step-end;
+  }
+}
+
+@keyframes write-only-load {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* On profiles and conversations X owns scrolling, post rendering and controls. */
+.write-only-home.wo-native {
+  & main {
+    justify-content: flex-start !important;
+    padding-block: 0 !important;
+    color: #fafafa;
+  }
+  /* Keep one fixed, dimmed layer behind X's virtualized conversation. */
+  & main::after {
+    background: linear-gradient(165deg,#141414e8,#101010f5),
+      var(--write-only-scene) center 74% / cover #151515;
+  }
+  & [data-write-only="layout"], & [data-testid="primaryColumn"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 790px !important;
+    margin-inline: auto !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  & [data-testid="primaryColumn"] :is(article, [data-testid="cellInnerDiv"], section, nav),
+  & [data-testid="primaryColumn"] div:is([style*="background-color: rgb(0, 0, 0)"],[style*="background-color: rgb(255, 255, 255)"],[style*="background-color: rgb(21, 32, 43)"]):not([role="button"]) {
+    background-color: transparent !important;
+  }
+  & [data-testid="primaryColumn"] :is(article, [data-testid="cellInnerDiv"], nav) {
+    border-color: #ffffff1c !important;
+  }
+  & [data-testid="primaryColumn"] article {
+    color: #f6f6f6;
+  }
+  & article [data-testid="tweetText"] {
+    color: #fafafa !important;
+  }
+  & article :is([data-testid="User-Name"], [data-testid="User-Name"] span, time, [role="group"] button, [role="group"] button div) {
+    color: #ddd !important;
+  }
+
+  & [data-testid="primaryColumn"] :is([role="heading"], h2, [role="tab"] span, [contenteditable="true"]) {
+    color: #fafafa !important;
+  }
+  & [data-testid="app-bar-back"] svg {color: #fff !important}
+  & [data-testid="primaryColumn"] [data-testid="tweetTextarea_0"] {caret-color:white}
+  & [data-testid="primaryColumn"] [data-testid="UserName"] span {color:#eee !important}
+  & [data-testid="primaryColumn"] [data-testid="UserDescription"] {color:#eee !important}
+  &.wo-profile [data-wo-excluded] { display:none !important; }
+  @media (max-width:1059px) {
+    & main {padding-top:62px !important}
+  }
+  @media (min-width:1060px) {
+    &:not(.wo-expanded) main {padding-inline:60px !important}
+  }
+}
+
+/* Shield the first paint and the gap between X route changes. */
+html.wo-loading::after {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:2147483646;
+  background:linear-gradient(#1119,#111b),var(--wo-wallpaper,none) center 74% / cover #171717;
+  pointer-events:none;
+}
+html.wo-loading {background-color:#171717 !important}
+
+.write-only-home #wo-save {
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-shrink:0;
+  white-space:nowrap;
+  min-height:34px;
+  padding:0 13px;
+  margin-left:auto;
+  margin-right:8px;
+  color:#fafafa;
+  font:550 14px system-ui;
+  background:#ffffff0a;
+  border:1px solid #ffffff30;
+  border-radius:999px;
+  cursor:pointer;
+}
+.write-only-home #wo-save:hover {background:#ffffff20}
+.write-only-home #wo-save svg {
+  width:15px !important;
+  height:15px !important;
+  fill:none;
+  stroke:currentColor;
+  stroke-linejoin:round;
+  stroke-width:1.7;
+}
+.write-only-home #wo-save + [data-testid="tweetButtonInline"] {margin-left:0 !important}
+.write-only-home [data-write-only="form"] div:has(> #wo-save) {
+  flex-direction:row !important;
+  align-items:center !important;
+}
+@media(max-width:650px){
+  .write-only-home #wo-save {padding:0 8px;margin-right:3px}
+  .write-only-home #wo-save span {display:none}
+}
+
+/* X also paints solid backgrounds using generated classes on nested wrappers. */
+.write-only-home.wo-native [data-testid="primaryColumn"] {
+  & [data-wo-surface],
+  & :is([data-testid="toolBar"],[data-testid="tweetTextarea_0"],[data-testid="TopNavBar"],.DraftEditor-root),
+
+  & [data-testid="toolBar"] div:not([role="button"]),
+  & div:has(> [data-testid="app-bar-back"]) > div {
+    background-color:transparent !important;
+    border-color:#ffffff1c !important;
+  }
+  & :is([data-testid="tweetTextarea_0"],[contenteditable="true"]) {
+    color:#f5f5f5 !important;
+  }
+  & .public-DraftEditorPlaceholder-root {color:#b5b5b5 !important}
+}
+
+/* Reply in place, keeping X's text selection, media and button states. */
+.write-only-home.wo-native [data-testid="primaryColumn"] {
+  & [data-wo-reply] {
+    background: #ffffff0c !important;
+    border: 1px solid #ffffff1c !important;
+    border-radius: 20px !important;
+    box-shadow: none !important;
+    padding: 6px 9px 6px 16px !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    outline: none !important;
+  }
+  & [data-wo-reply]:focus-within {border-color:#ffffff50 !important}
+  & [data-wo-reply] :is([data-wo-surface], [data-testid="tweetTextarea_0"], .DraftEditor-root, [contenteditable="true"]),
+  & [data-wo-reply] > div:not([role="button"],[data-testid="attachments"]),
+  & [data-wo-reply] div:empty:not([role],[style*="background-image"]),
+  & [data-wo-reply] + div:empty,
+  & [data-wo-surface] > div:empty:not([role],[style*="background-image"]) {
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    border-color: transparent !important;
+  }
+  & [data-wo-reply] :is(.public-DraftEditorPlaceholder-root, .public-DraftEditorPlaceholder-inner, .DraftEditor-root, [data-testid="tweetTextarea_0"]) {
+    font: 400 16px/24px system-ui !important;
+  }
+  & [data-wo-reply] [data-testid="tweetButtonInline"] {
+    background: #f3f3f3 !important;
+    color: #181818 !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    min-height: 32px !important;
+    padding-inline: 17px !important;
+  }
+  & [data-wo-reply] [data-testid="tweetButtonInline"] :is(div,span) {color: inherit !important}
+  & [data-wo-reply] [data-testid="tweetButtonInline"]:is(:disabled,[aria-disabled="true"]) {
+    background: #ffffff21 !important;
+    color: #ffffffa6 !important;
+    opacity: 1 !important;
+  }
+}
