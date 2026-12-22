@@ -59,12 +59,29 @@ function watchProfile(column) {
   if (loaded) collectThreads(column.querySelectorAll("article"));
 }
 
+// publish.js reports each post as soon as X's server confirms it.
+document.addEventListener("wo-published", event => {
+  if (!account) return;
+  let post;
+  try { post = JSON.parse(event.detail); } catch { return; }
+  const {id, author, text, reply} = post;
+  if (!/^\d+$/.test(id) || (author && author.toLowerCase() !== account)) return;
+  stopPublishWatch();
+  if (reply) return;
+  // X escapes these characters and appends a link for attached media.
+  const plain = text.replace(/\s*https:\/\/t\.co\/\w+$/, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
+  addPost({type:"threads", original:true, id, text:plain || "Media post", date:Date.now()});
+});
+
+// The fallback when that report is missing.
 // X clears the Home editor before its confirmation appears. Keep the text
 // in memory only until X supplies a permalink or renders the published post.
 let pendingPublish;
 let publishTimeout;
 const publishObserver = new MutationObserver(records => {
-  if (!currentComposer?.isConnected || !["/", "/home", "/home/"].includes(location.pathname)) {
+  // X may replace the composer before confirming, so only leaving Home ends the watch.
+  if (!["/", "/home", "/home/"].includes(location.pathname)) {
     return stopPublishWatch();
   }
   for (const record of records) {
@@ -106,7 +123,10 @@ function rememberPublished(id) {
   const {author, text, date} = pendingPublish;
   stopPublishWatch();
   if (author !== account) return;
-  const row = {type:"threads", original:true, id, text, date};
+  addPost({type:"threads", original:true, id, text, date});
+}
+
+function addPost(row) {
   const key = keyFor(row);
   if (!items[key]) store.set({[key]:row});
 }

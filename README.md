@@ -13,10 +13,25 @@ A Chrome extension for writing on X without the Home timeline or trending sideba
 
 To update, replace the files in the same extension folder, click **Reload** on the extension card and refresh open X tabs. Uninstalling clears local drafts and history.
 
+## Desktop app (macOS)
+
+The [desktop](desktop) folder wraps the same extension in an Electron app with its own window. You need Node.js to build it:
+
+```bash
+cd desktop
+npm install
+npm start        # run it
+npm run dist     # build a .dmg in desktop/dist
+```
+
+Sign in to X inside the app. It keeps its own login, drafts and history, separate from Chrome. Use **View → Toggle Write-Only Mode** (⇧⌘E) in place of the toolbar icon, and ⌘B to open or collapse the sidebar. Links to other sites open in your default browser. Google may refuse sign-in inside an embedded browser, so use your X username and password if that happens.
+
+Builds are signed ad hoc and not notarized, so macOS may block a copy downloaded from the internet until you allow it in **System Settings → Privacy & Security**.
+
 ## Writing and reading
 
 - **Post** uses X’s normal publishing controls. **Save draft** keeps a local text copy. Attachments, polls and scheduling stay with X.
-- After publishing from Home, the sidebar adds a shortcut when X shows a confirmation link or a matching new post. If a shortcut is missing, **My profile** opens your profile. The sidebar remembers original posts as X loads them. Use **Import X archive** for older posts. There’s no background sync.
+- After you publish, the sidebar adds a shortcut as soon as X confirms the post. If a shortcut is missing, **My profile** opens your profile. The sidebar remembers original posts as X loads them. Use **Import X archive** for older posts. There’s no background sync.
 - Drag the sidebar edge to resize it or double-click to reset it. Open the **Writer** menu and choose **Backgrounds** for seven still illustrations or plain charcoal.
 
 ## Privacy and development

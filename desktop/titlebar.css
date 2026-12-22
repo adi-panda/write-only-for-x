@@ -1,0 +1,45 @@
+/* The window has no title bar. Keep a strip at the top to drag it by.
+   Being first in the body lets the controls below carve themselves out. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 32px;
+  pointer-events: none;
+  app-region: drag;
+}
+a, button, input, [role="button"], [role="link"], [role="tab"], [contenteditable="true"], [role="dialog"] {
+  app-region: no-drag;
+}
+
+/* Pages without the writing layout start below the window buttons. */
+html:not(.write-only-home, .wo-loading) body { padding-top: var(--wo-titlebar, 32px); }
+
+/* The window itself is frosted. Clear everything painted behind the sidebar and
+   let the artwork run to the window's edges, as a rim would cover the frost. */
+html.write-only-home :is(body, #react-root, #react-root > div, #react-root > div > div, #react-root > div > div > div, div:has(> main), main) {
+  background: transparent !important;
+}
+/* Tint the whole window, so the artwork's rounded corners match the sidebar. */
+html.write-only-home { background: #1a1a1a8c !important; }
+@media (prefers-reduced-transparency: reduce) {
+  html.write-only-home { background: #1a1a1a !important; }
+}
+@media (min-width: 1060px) {
+  html.write-only-home {
+    & main::after, &.wo-loading::after {
+      inset: 0 0 0 var(--rail, 0px);
+      border-radius: 0;
+    }
+    &.wo-expanded :is(main)::after, &.wo-expanded.wo-loading::after { border-radius: 14px 0 0 14px; }
+    &:not(.wo-thread-loading)::before {
+      inset: 0 0 0 var(--rail, 0px);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    &.wo-expanded:not(.wo-thread-loading)::before {
+      border-radius: 14px 0 0 14px;
+      box-shadow: inset 1px 0 #ffffff1a;
+    }
+  }
+}

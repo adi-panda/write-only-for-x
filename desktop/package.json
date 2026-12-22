@@ -1,0 +1,40 @@
+{
+  "name": "write-only-for-x",
+  "productName": "Write Only for X",
+  "version": "3.4.1",
+  "description": "Desktop app for writing on X without the Home timeline.",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.writeonly.x",
+    "files": [
+      "main.js",
+      "worker-preload.js",
+      "sidebar.js",
+      "titlebar.css",
+      "titlebar.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../extension",
+        "to": "extension"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.social-networking",
+      "target": [
+        "dmg"
+      ],
+      "identity": "-",
+      "hardenedRuntime": false
+    }
+  }
+}

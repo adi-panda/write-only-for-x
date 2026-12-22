@@ -17,6 +17,19 @@
         "https://www.x.com/*",
         "https://www.twitter.com/*"
       ],
+      "js": [
+        "publish.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://www.x.com/*",
+        "https://www.twitter.com/*"
+      ],
       "css": [
         "focus.css"
       ],
