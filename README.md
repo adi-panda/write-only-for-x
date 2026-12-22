@@ -1,4 +1,4 @@
-# Write Only for X
+# WriteX
 
 A Chrome extension for writing on X without the Home timeline or trending sidebar. Keep X’s composer, open your own posts and their replies in the same tab, and save text drafts on your device.
 

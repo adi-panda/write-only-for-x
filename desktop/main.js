@@ -10,6 +10,9 @@ const X_HOSTS = ["x.com", "www.x.com", "twitter.com", "www.twitter.com"];
 const LOGIN_HOSTS = ["accounts.google.com", "appleid.apple.com"];
 const PERMISSIONS = ["clipboard-sanitized-write", "fullscreen", "notifications"];
 
+// The app was once called Write Only for X. Keep its data folder so logins and drafts survive the rename.
+app.setPath("userData", path.join(app.getPath("appData"), "Write Only for X"));
+
 let win;
 let extension;
 
@@ -195,7 +198,7 @@ else {
     createWindow();
     app.on("activate", () => { if (!win) createWindow(); });
   }).catch(error => {
-    dialog.showErrorBox("Write Only for X couldn’t start", String(error));
+    dialog.showErrorBox("WriteX couldn’t start", String(error));
     app.quit();
   });
 }

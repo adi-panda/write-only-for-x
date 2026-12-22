@@ -1,6 +1,6 @@
 {
-  "name": "write-only-for-x",
-  "productName": "Write Only for X",
+  "name": "writex",
+  "productName": "WriteX",
   "version": "3.4.1",
   "description": "Desktop app for writing on X without the Home timeline.",
   "private": true,

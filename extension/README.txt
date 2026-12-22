@@ -1,6 +1,6 @@
-Write Only for X 3.4.1
+WriteX 3.4.1
 
-If upgrading, reload Write Only for X in chrome://extensions and refresh any existing X tabs to stop older content scripts. To install for the first time, enable Developer mode, choose Load unpacked and select the unzipped WriteOnly folder. Keep the folder in place.
+If upgrading, reload WriteX in chrome://extensions and refresh any existing X tabs to stop older content scripts. To install for the first time, enable Developer mode, choose Load unpacked and select the unzipped extension folder. Keep the folder in place.
 
 On Home, click the sidebar icon to show or hide your library. Drag the right edge to resize from 220 to 480 pixels, or focus it and use the arrow keys. Double-click to reset to 270 pixels. Width is remembered on this device. Opening and closing respect reduced motion. The extension toolbar action switches views for the current page. Open the Writer menu at the top of the sidebar and choose Backgrounds for six new illustrations, the original, or plain charcoal. The selection stays on this device. All backgrounds are still images.
 

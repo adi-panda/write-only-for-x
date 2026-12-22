@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Write Only for X",
+  "name": "WriteX",
   "version": "3.4.1",
   "description": "Center the native post composer and hide distractions on X Home. Click the extension to switch views.",
   "action": {
