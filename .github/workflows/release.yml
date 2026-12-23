@@ -1,0 +1,29 @@
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: ./release.sh ${{ github.run_number }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat dist/version.txt)
+          gh release create "v$version" --target "$GITHUB_SHA" --title "WriteX $version" --generate-notes \
+            "dist/WriteX-$version-arm64.dmg" "dist/WriteX-$version-arm64.zip" dist/latest.json

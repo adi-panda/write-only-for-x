@@ -1,6 +1,7 @@
-const { app, BrowserWindow, Menu, dialog, nativeTheme, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, Notification, dialog, nativeTheme, session, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
+const createUpdater = require("./updater");
 
 // Chrome derives an unpacked extension's ID, and so its storage, from its folder.
 // A fixed public key keeps drafts attached when the app is moved or updated.
@@ -135,6 +136,7 @@ function createWindow() {
       buttons: ["Leave", "Stay"], defaultId: 1, cancelId: 1
     });
     if (choice === 0) event.preventDefault();
+    else updater.stay();
   });
   // Fullscreen hides the window buttons, so close the gap left for them.
   const fitFullScreen = () => {
@@ -153,10 +155,49 @@ function createWindow() {
   win.loadURL(HOME).catch(() => {}); // did-fail-load reports it.
 }
 
+// Updates install when the app quits, so nothing interrupts writing.
+let notification; // Kept here so its click still works after a while.
+const updater = createUpdater(() => {
+  buildMenu();
+  notification = new Notification({
+    title: `WriteX ${updater.version} is ready`, body: "Click to restart, or it installs when you quit."
+  });
+  notification.on("click", () => updater.restart());
+  notification.show();
+});
+async function checkForUpdates() {
+  const say = (message, detail) => dialog.showMessageBox({ message, detail });
+  try {
+    await updater.check();
+    if (!updater.version) return say("WriteX is up to date", `You have version ${app.getVersion()}.`);
+  } catch (error) {
+    return say("Couldn’t update WriteX", error.message);
+  }
+  const { response } = await dialog.showMessageBox({
+    message: `WriteX ${updater.version} is ready`, detail: "Restart now, or it installs when you quit.",
+    buttons: ["Restart", "Later"], cancelId: 1
+  });
+  if (response === 0) updater.restart();
+}
+
 function buildMenu() {
   const history = () => win?.webContents.navigationHistory;
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(process.platform === "darwin" ? [{ role: "appMenu" }] : []),
+    ...(process.platform === "darwin" ? [{
+      label: app.name,
+      submenu: [
+        { role: "about" },
+        updater.version
+          ? { label: `Restart to Update to ${updater.version}`, click: () => updater.restart() }
+          : { label: "Check for Updates…", click: checkForUpdates },
+        { type: "separator" },
+        { role: "services" },
+        { type: "separator" },
+        { role: "hide" }, { role: "hideOthers" }, { role: "unhide" },
+        { type: "separator" },
+        { role: "quit" }
+      ]
+    }] : []),
     {
       label: "File",
       submenu: [
@@ -204,6 +245,7 @@ else {
     await loadExtension();
     buildMenu();
     createWindow();
+    updater.start();
     app.on("activate", () => { if (!win) createWindow(); });
   }).catch(error => {
     dialog.showErrorBox("WriteX couldn’t start", String(error));

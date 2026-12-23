@@ -26,6 +26,8 @@ npm run dist     # build a .dmg in desktop/dist
 
 Sign in to X inside the app. It keeps its own login, drafts and history, separate from Chrome. Use **View → Toggle Write-Only Mode** (⇧⌘E) in place of the toolbar icon, and ⌘B to open or collapse the sidebar. Links to other sites open in your default browser. Google may refuse sign-in inside an embedded browser, so use your X username and password if that happens.
 
+Every push to `main` publishes a build on the [Releases](https://github.com/adi-panda/write-only-for-x/releases) page for Macs with Apple silicon. Its version is the major and minor number in `desktop/package.json` plus the build number. Move WriteX to Applications and it checks for a newer build when it opens and every hour, then installs it when you quit. **WriteX → Check for Updates…** checks right away. A build you make yourself only updates when you ask it to.
+
 Builds are signed ad hoc and not notarized, so macOS may block a copy downloaded from the internet until you allow it in **System Settings → Privacy & Security**.
 
 ## Writing and reading

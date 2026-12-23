@@ -5,6 +5,7 @@
   "description": "Desktop app for writing on X without the Home timeline.",
   "private": true,
   "main": "main.js",
+  "updateFeed": "https://github.com/adi-panda/write-only-for-x/releases/latest/download/latest.json",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --mac"
@@ -20,6 +21,7 @@
       "worker-preload.js",
       "sidebar.js",
       "tabs.js",
+      "updater.js",
       "titlebar.css",
       "titlebar.js"
     ],
