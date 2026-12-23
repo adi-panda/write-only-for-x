@@ -16,6 +16,7 @@ app.setPath("userData", path.join(app.getPath("appData"), "Write Only for X"));
 
 let win;
 let extension;
+let firstPage = HOME; // Replaced when a link opens the app.
 
 function parse(url) {
   try { return new URL(url); } catch { return null; }
@@ -38,6 +39,8 @@ async function loadExtension() {
   const file = path.join(target, "manifest.json");
   const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
   manifest.key = EXTENSION_KEY;
+  // This one sends links from a browser to this app.
+  manifest.content_scripts = manifest.content_scripts.filter(({ js }) => !js.includes("handoff.js"));
   const mac = process.platform === "darwin";
   const script = manifest.content_scripts.find(({ js }) => js.includes("panel.js"));
   const scripts = ["sidebar.js", "tabs.js", ...(mac ? ["titlebar.js"] : [])];
@@ -60,6 +63,22 @@ async function sendToPage(message) {
   if (!win) return;
   const worker = await session.defaultSession.serviceWorkers.startWorkerForScope(extension.url);
   worker.send("relay", win.webContents.id, message);
+}
+
+// writex://x.com/name/status/1 opens that post. Any website can use these links,
+// so accept only posts and profiles.
+function openLink(link) {
+  const target = parse(link);
+  if (target?.protocol !== "writex:" || target.host !== "x.com") return;
+  if (!/^\/(?:(?:\w+|i\/web)\/status\/\d+|\w{1,15})\/?$/.test(target.pathname)) return;
+  const url = "https://x.com" + target.pathname;
+  if (!extension) { firstPage = url; return; }
+  if (!win) return createWindow(url);
+  if (win.isMinimized()) win.restore();
+  win.show();
+  const contents = win.webContents;
+  if (contents.isLoadingMainFrame() || !isHost(contents.getURL(), X_HOSTS)) win.loadURL(url).catch(() => {});
+  else sendToPage({ open: target.pathname });
 }
 
 const stateFile = () => path.join(app.getPath("userData"), "window.json");
@@ -101,7 +120,7 @@ function contextMenu(contents, params) {
   if (items.length) Menu.buildFromTemplate(items).popup();
 }
 
-function createWindow() {
+function createWindow(url = HOME) {
   win = new BrowserWindow({
     width: 1280, height: 850, ...readBounds(),
     minWidth: 480, minHeight: 480,
@@ -152,7 +171,7 @@ function createWindow() {
   win.on("page-title-updated", event => event.preventDefault());
   win.on("close", () => fs.writeFileSync(stateFile(), JSON.stringify(win.getNormalBounds())));
   win.on("closed", () => { win = null; });
-  win.loadURL(HOME).catch(() => {}); // did-fail-load reports it.
+  win.loadURL(url).catch(() => {}); // did-fail-load reports it.
 }
 
 // Updates install when the app quits, so nothing interrupts writing.
@@ -229,6 +248,12 @@ function buildMenu() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
+  // macOS can send the link before the app is ready.
+  app.on("open-url", (event, url) => {
+    event.preventDefault();
+    openLink(url);
+  });
+  if (app.isPackaged) app.setAsDefaultProtocolClient("writex");
   app.on("second-instance", () => {
     if (!win) return createWindow();
     if (win.isMinimized()) win.restore();
@@ -244,7 +269,7 @@ else {
     session.defaultSession.setPermissionCheckHandler((_contents, permission, origin) => allowed(permission, origin));
     await loadExtension();
     buildMenu();
-    createWindow();
+    createWindow(firstPage);
     updater.start();
     app.on("activate", () => { if (!win) createWindow(); });
   }).catch(error => {

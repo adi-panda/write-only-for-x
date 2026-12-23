@@ -31,6 +31,14 @@
         "to": "extension"
       }
     ],
+    "protocols": [
+      {
+        "name": "WriteX link",
+        "schemes": [
+          "writex"
+        ]
+      }
+    ],
     "mac": {
       "category": "public.app-category.social-networking",
       "target": [

@@ -368,6 +368,12 @@ backdrop-filter:none;border-radius:9px;color:#bbb}
       open = [create(spot.kind, spot.path)];
       current = open[0].id;
     }
+    // The app was opened by a link to a post. Give it a tab of its own.
+    if (restored && spot?.kind === "post" && !open.some(tab => fits(tab, spot))) {
+      const next = create(spot.kind, spot.path);
+      open.push(next);
+      current = next.id;
+    }
     changed();
     route();
     attachDraftButton(document.querySelector('[data-write-only="form"]'));
@@ -375,6 +381,11 @@ backdrop-filter:none;border-radius:9px;color:#bbb}
 
   chrome.runtime.onMessage.addListener(message => {
     if (message === "new-tab" && host.isConnected) insert(create("write"));
+    // A link from the browser. Without the tabs on screen, load it like any page.
+    if (message.open) {
+      if (ready && host.isConnected) tabs.open(message.open);
+      else location.assign(message.open);
+    }
   });
 
   return {
@@ -391,6 +402,18 @@ backdrop-filter:none;border-radius:9px;color:#bbb}
       if (spot.kind === "write") return this.write();
       const known = open.find(tab => fits(tab, spot));
       return known ? activate(known.id) : insert(create(spot.kind, spot.path));
+    },
+    // The tab a post was written in becomes that post.
+    published(path) {
+      attach();
+      capture();
+      sending = 0;
+      const tab = active();
+      if (tab?.kind !== "write") return this.open(path);
+      if (!blank(tab) || !canLeave()) return;
+      const next = create("post", path);
+      open.splice(open.indexOf(tab), 1, next);
+      return show(next);
     },
     // The sidebar's New post goes to an empty tab before it adds another.
     write() {

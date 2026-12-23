@@ -67,12 +67,48 @@ document.addEventListener("wo-published", event => {
   const {id, author, text, reply} = post;
   if (!/^\d+$/.test(id) || (author && author.toLowerCase() !== account)) return;
   stopPublishWatch();
-  if (reply) return;
+  if (reply) {
+    // The next post of a thread that is still going out.
+    if (latest?.last === reply) {
+      latest.last = id;
+      settle();
+    }
+    return;
+  }
+  showPublished(id);
   // X escapes these characters and appends a link for attached media.
   const plain = text.replace(/\s*https:\/\/t\.co\/\w+$/, "")
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
   addPost({type:"threads", original:true, id, text:plain || "Media post", date:Date.now()});
 });
+
+// Open a new post once X has sent it. A thread goes out one post at a time, so
+// wait for a short gap after the last one.
+let latest = null; // {id, last}: the first and the most recent post of a thread.
+let settling;
+function showPublished(id) {
+  latest = {id, last:id};
+  settle();
+}
+function settle() {
+  clearTimeout(settling);
+  settling = setTimeout(openPublished, 300);
+}
+document.addEventListener("wo-publishing", () => clearTimeout(settling));
+async function openPublished() {
+  const path = postPath(latest);
+  latest = null;
+  const name = account;
+  // X clears its composer after sending. Anything still there is new, so stay.
+  const clear = await until(() => {
+    const target = editor();
+    return !location.pathname.startsWith("/compose/") &&
+      !(target && (readText(target).trim() || attached(target.closest('[data-write-only="form"]'))));
+  });
+  if (!clear || !enabled || !name || name !== account) return;
+  if (tabs) tabs.published(path);
+  else visit(path);
+}
 
 // The fallback when that report is missing.
 // X clears the Home editor before its confirmation appears. Keep the text
@@ -124,6 +160,7 @@ function rememberPublished(id) {
   stopPublishWatch();
   if (author !== account) return;
   addPost({type:"threads", original:true, id, text, date});
+  showPublished(id);
 }
 
 function addPost(row) {

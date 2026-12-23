@@ -34,7 +34,7 @@
       id:post.rest_id,
       author:user?.core?.screen_name || user?.legacy?.screen_name || "",
       text:post.note_tweet?.note_tweet_results?.result?.text || post.legacy?.full_text || "",
-      reply:Boolean(post.legacy?.in_reply_to_status_id_str)
+      reply:post.legacy?.in_reply_to_status_id_str || ""
     });
   }
 
@@ -74,6 +74,7 @@
     let request = "";
     if (kind && typeof init?.body === "string") request = init.body;
     else if (kind && input instanceof Request && !input.bodyUsed) request = input.clone().text().catch(() => "");
+    if (kind === "publish") send("wo-publishing");
     const result = Reflect.apply(fetch, this, arguments);
     if (kind) {
       result.then(async response => announce(kind, await response.clone().text(), await request)).catch(() => {});
@@ -86,6 +87,7 @@
   XMLHttpRequest.prototype.open = function (method, url) {
     const kind = kindOf(String(url));
     if (kind) {
+      if (kind === "publish") send("wo-publishing");
       this.addEventListener("load", () => {
         announce(kind, this.responseType === "json" ? JSON.stringify(this.response) :
           ["", "text"].includes(this.responseType) ? this.responseText : "", requests.get(this));
