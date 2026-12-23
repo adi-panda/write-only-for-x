@@ -1,8 +1,14 @@
 {
   "manifest_version": 3,
   "name": "WriteX",
-  "version": "3.4.1",
+  "version": "3.5.0",
   "description": "Center the native post composer and hide distractions on X Home. Click the extension to switch views.",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "action": {
     "default_title": "Toggle write-only mode on X"
   },
@@ -34,8 +40,8 @@
         "focus.css"
       ],
       "js": [
-        "panel.js", "history.js", "posts.js",
-        "drafts.js", "focus.js"
+        "panel.js", "search.js", "history.js", "posts.js",
+        "drafts.js", "schedule.js", "focus.js"
       ],
       "run_at": "document_start"
     }

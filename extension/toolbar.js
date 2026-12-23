@@ -6,11 +6,11 @@ chrome.action.onClicked.addListener(async (tab) => {
   }
 });
 
-// Only the selected ID crosses a page load, never a draft's contents.
+// Only the selected ID and time cross a page load, never a draft's contents.
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   const key = "draft:" + sender.tab.id;
   if (message.action === "queueDraft") {
-    chrome.storage.session.set({[key]:{account:message.account, id:message.id}}).then(() => respond(true));
+    chrome.storage.session.set({[key]:message.draft}).then(() => respond(true));
     return true;
   }
   if (message.action === "takeDraft") {

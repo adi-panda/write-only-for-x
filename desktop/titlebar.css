@@ -16,7 +16,7 @@ a, button, input, [role="button"], [role="link"], [role="tab"], [contenteditable
 html:not(.write-only-home, .wo-loading) body { padding-top: var(--wo-titlebar, 32px); }
 
 /* The window itself is frosted. Clear everything painted behind the sidebar and
-   let the artwork run to the window's edges, as a rim would cover the frost. */
+   leave the gap around the artwork clear, as Chrome's solid rim would cover the frost. */
 html.write-only-home :is(body, #react-root, #react-root > div, #react-root > div > div, #react-root > div > div > div, div:has(> main), main) {
   background: transparent !important;
 }
@@ -27,19 +27,10 @@ html.write-only-home { background: #1a1a1a8c !important; }
 }
 @media (min-width: 1060px) {
   html.write-only-home {
-    & main::after, &.wo-loading::after {
-      inset: 0 0 0 var(--rail, 0px);
-      border-radius: 0;
+    & main::after, &.wo-loading::after, &:not(.wo-thread-loading)::before {
+      inset: var(--wo-top, 8px) 8px 8px var(--rail, 8px);
+      border-radius: 16px;
     }
-    &.wo-expanded :is(main)::after, &.wo-expanded.wo-loading::after { border-radius: 14px 0 0 14px; }
-    &:not(.wo-thread-loading)::before {
-      inset: 0 0 0 var(--rail, 0px);
-      border-radius: 0;
-      box-shadow: none;
-    }
-    &.wo-expanded:not(.wo-thread-loading)::before {
-      border-radius: 14px 0 0 14px;
-      box-shadow: inset 1px 0 #ffffff1a;
-    }
+    &:not(.wo-thread-loading)::before { box-shadow: inset 0 0 0 1px #ffffff1a; }
   }
 }

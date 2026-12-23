@@ -1,7 +1,7 @@
 {
   "name": "writex",
   "productName": "WriteX",
-  "version": "3.4.1",
+  "version": "3.5.0",
   "description": "Desktop app for writing on X without the Home timeline.",
   "private": true,
   "main": "main.js",
@@ -19,6 +19,7 @@
       "main.js",
       "worker-preload.js",
       "sidebar.js",
+      "tabs.js",
       "titlebar.css",
       "titlebar.js"
     ],

@@ -30,13 +30,16 @@ Builds are signed ad hoc and not notarized, so macOS may block a copy downloaded
 
 ## Writing and reading
 
-- **Post** uses X’s normal publishing controls. **Save draft** keeps a local text copy. Attachments, polls and scheduling stay with X.
-- After you publish, the sidebar adds a shortcut as soon as X confirms the post. If a shortcut is missing, **My profile** opens your profile. The sidebar remembers original posts as X loads them. Use **Import X archive** for older posts. There’s no background sync.
-- Drag the sidebar edge to resize it or double-click to reset it. Open the **Writer** menu and choose **Backgrounds** for seven still illustrations or plain charcoal.
+- **Post** uses X’s normal publishing controls. **Save draft** keeps a local text copy. Attachments and polls stay with X.
+- In the desktop app, drafts, posts and your profile open in tabs above the workspace. Press ⌘T or **+** for a new one. Each tab keeps its own text, even after you quit, and a dot marks text you haven’t posted or saved. Chrome has a single writing space instead.
+- Press ⌘K (Ctrl K) or the search icon to search open tabs, drafts, scheduled posts and your posts.
+- Hover a draft and choose the calendar to schedule it. The extension fills in X’s own scheduler, and X sends the post. Changing the time or cancelling opens X’s scheduled list, and the sidebar follows what you do there.
+- After you publish, the sidebar adds a shortcut as soon as X confirms the post. If a shortcut is missing, the profile picture at the bottom of the sidebar opens your profile. The sidebar remembers original posts as X loads them. Use **Import X archive** for older posts. There’s no background sync.
+- Drag the sidebar edge to resize it or double-click to reset it. Open **Settings** (the gear) and choose **Backgrounds** for seven still illustrations or plain charcoal.
 
 ## Privacy and development
 
-This Manifest V3 extension runs on x.com and twitter.com. It uses Chrome’s local storage for drafts, history and preferences, with unlimitedStorage for large archives. The extension reads archives locally. Signing out leaves saved data on the device. X may still load hidden content.
+This Manifest V3 extension runs on x.com and twitter.com. It uses Chrome’s local storage for drafts, history and preferences, with unlimitedStorage for large archives. The desktop app keeps the text in open tabs there too. The extension reads archives locally. Signing out leaves saved data on the device. X may still load hidden content.
 
 No build step or API keys are required. Load the extension folder directly. The layout depends on X’s page structure and can break when X changes its interface.
 

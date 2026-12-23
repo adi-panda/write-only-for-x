@@ -39,12 +39,13 @@ async function loadExtension() {
   manifest.key = EXTENSION_KEY;
   const mac = process.platform === "darwin";
   const script = manifest.content_scripts.find(({ js }) => js.includes("panel.js"));
-  const scripts = mac ? ["sidebar.js", "titlebar.js"] : ["sidebar.js"];
+  const scripts = ["sidebar.js", "tabs.js", ...(mac ? ["titlebar.js"] : [])];
   const styles = mac ? ["titlebar.css"] : [];
   for (const name of [...scripts, ...styles]) {
     fs.writeFileSync(path.join(target, name), fs.readFileSync(path.join(__dirname, name)));
   }
-  script.js.splice(script.js.indexOf("panel.js") + 1, 0, ...scripts);
+  // focus.js starts everything, so it stays last.
+  script.js.splice(script.js.indexOf("focus.js"), 0, ...scripts);
   script.css.push(...styles);
   fs.writeFileSync(file, JSON.stringify(manifest));
 
@@ -156,7 +157,14 @@ function buildMenu() {
   const history = () => win?.webContents.navigationHistory;
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(process.platform === "darwin" ? [{ role: "appMenu" }] : []),
-    { role: "fileMenu" },
+    {
+      label: "File",
+      submenu: [
+        { label: "New Tab", accelerator: "CmdOrCtrl+T", click: () => win ? sendToPage("new-tab") : createWindow() },
+        { type: "separator" },
+        { role: process.platform === "darwin" ? "close" : "quit" }
+      ]
+    },
     { role: "editMenu" },
     {
       label: "View",

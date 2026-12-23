@@ -1,11 +1,26 @@
+/* The desktop app's tabs take a strip along the top. Chrome has none. */
+html.wo-tabs { --wo-top: 48px; }
+
 .write-only-home {
   & header[role="banner"],
   & [data-testid="sidebarColumn"],
   & [data-testid="DMDrawer"],
   & [data-testid="BottomBar"],
-  & [data-testid="FloatingActionButtons_Tweet_Button"],
-  &:not(.wo-native) :is(main, [data-write-only="path"]) > :not([data-write-only], #write-only-open) {
+  & [data-testid="FloatingActionButtons_Tweet_Button"] {
     display: none !important;
+  }
+
+  /* Park the Home timeline below the window instead of using display:none.
+     Without a size every post measures 0px, so X's virtual list never fills the
+     screen and mounts the whole feed, videos included, behind the composer. */
+  &:not(.wo-native) :is(main, [data-write-only="path"]) > :not([data-write-only], #write-only-open) {
+    position: fixed !important;
+    top: 200vh !important;
+    left: 0 !important;
+    width: 600px !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    contain: layout style !important;
   }
 
   & main,
@@ -28,7 +43,7 @@
 
   & main {
     min-height: 100dvh !important;
-    padding: 24px 0 88px !important;
+    padding: calc(24px + var(--wo-top, 0px)) 0 88px !important;
     box-sizing: border-box !important;
     isolation: isolate;
     padding-left: var(--rail, 0px) !important;
@@ -38,7 +53,7 @@
   & main::after {
     content: "";
     position: fixed;
-    inset: 0;
+    inset: var(--wo-top, 0px) 0 0;
     pointer-events: none;
     z-index: -1;
     background:
@@ -55,7 +70,7 @@
     &:not(.wo-resizing):not(.wo-native) main { transition: padding-left 220ms cubic-bezier(.2,.8,.2,1) !important; }
   }
   @media (max-height: 540px) {
-    & main { padding-block: 70px 110px !important; }
+    & main { padding-block: calc(70px + var(--wo-top, 0px) / 2) 110px !important; }
   }
 
   &:not(.wo-native) main::before {
@@ -225,7 +240,7 @@
   & [data-testid="primaryColumn"] [data-testid="UserDescription"] {color:#eee !important}
   &.wo-profile [data-wo-excluded] { display:none !important; }
   @media (max-width:1059px) {
-    & main {padding-top:62px !important}
+    & main {padding-top:var(--wo-top, 62px) !important}
   }
   @media (min-width:1060px) {
     &:not(.wo-expanded) main {padding-inline:60px !important}
@@ -253,7 +268,7 @@ html.wo-thread-loading::before {
   content:"Opening conversation…";
   position:fixed;
   z-index:2147483647;
-  inset:76px 0 auto var(--rail,0px);
+  inset:calc(76px + var(--wo-top, 0px)) 0 auto var(--rail,0px);
   margin:auto;
   width:min(758px, calc(100% - var(--rail,0px) - 48px));
   height:240px;
@@ -382,19 +397,19 @@ html.wo-thread-loading::before {
 @media (min-width:1060px) {
   .write-only-home {
     & main::after, &.wo-loading::after {
-      inset:8px 8px 8px var(--rail,8px);
+      inset:var(--wo-top, 8px) 8px 8px var(--rail,8px);
       border-radius:16px;
     }
     &:not(.wo-thread-loading)::before {
       content:"";
       position:fixed;
-      inset:8px 8px 8px var(--rail,8px);
+      inset:var(--wo-top, 8px) 8px 8px var(--rail,8px);
       border-radius:16px;
-      box-shadow:0 0 0 24px #111,inset 0 0 0 1px #ffffff13;
+      box-shadow:0 0 0 64px #111,inset 0 0 0 1px #ffffff13;
       pointer-events:none;
       z-index:4;
     }
-    &.wo-native main {padding-block:8px !important}
+    &.wo-native main {padding-block:var(--wo-top, 8px) 8px !important}
     @media (prefers-reduced-motion:no-preference) {
       &:not(.wo-resizing) main::after, &:not(.wo-resizing)::before {
         transition:left 220ms cubic-bezier(.2,.8,.2,1);
@@ -402,3 +417,10 @@ html.wo-thread-loading::before {
     }
   }
 }
+
+/* X's page header stops under the tabs, not behind them. */
+.write-only-home.wo-tabs [data-wo-sticky] {top:var(--wo-top) !important}
+
+/* X scrolls an opened post to its own header's height, unaware of the tabs above
+   it, which hid the author. The extra 10px covers the overlap X itself allows. */
+.write-only-home.wo-native {scroll-padding-top:calc(var(--wo-top, 8px) + 10px)}

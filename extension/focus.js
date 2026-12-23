@@ -9,6 +9,7 @@ let accountNode;
 let editorNode;
 let postButton;
 let scheduled = false;
+let overHome = true;
 
 // Cover X's initial splash only after navigation starts.
 // Always uncover the page if X needs login, shows an error or takes too long.
@@ -19,6 +20,7 @@ function finishTransition() {
   previousArticle = null;
   root.classList.remove("wo-loading", "wo-thread-loading");
   host.removeAttribute("data-loading");
+  tabs?.attach();
 }
 function startTransition() {
   clearTimeout(transitionTimer);
@@ -65,12 +67,14 @@ function update() {
     else if (accountNode) accountObserver.observe(accountNode, {childList:true, characterData:true, subtree:true});
   }
   syncAccount(link, accountNode);
-  const home = ["/", "/home", "/home/"].includes(location.pathname);
   const path = location.pathname.toLowerCase();
+  // X opens its scheduler and draft lists over the page that was there.
+  if (!path.startsWith("/compose/")) overHome = ["/", "/home", "/home/"].includes(path);
+  const home = overHome;
   const [, handle, tab = ""] = path.split("/");
   const profile = account && handle === account && ["", "with_replies", "media", "likes", "articles", "highlights"].includes(tab);
   const thread = /^\/(?:\w+|i\/web)\/status\/\d+(?:\/(?:photo|video)\/\d+)?\/?$/.test(path);
-  const native = profile || thread || path.startsWith("/compose/");
+  const native = !home && (profile || thread || path.startsWith("/compose/"));
   const main = enabled && (home || native) && document.querySelector('main[role="main"], main');
   const column = main && main.querySelector('[data-testid="primaryColumn"]');
   const composer = home && column && findComposer(column);
@@ -163,6 +167,7 @@ function markReply(control) {
             box.querySelector('article, [data-testid^="UserAvatar"], a[href]')) break;
         box.setAttribute("data-wo-reply-wrap", "");
       }
+      tabs?.attach();
       return;
     }
     field = field.parentElement;
@@ -173,6 +178,14 @@ const surfaceSelector = '[data-testid="app-bar-back"], h2, [data-testid="tweetTe
 function markSurfaces(container) {
   const controls = container.matches(surfaceSelector) ? [container] : container.querySelectorAll(surfaceSelector);
   for (const control of controls) {
+    // The page's title bar sticks below the tabs.
+    if (tabs && control.matches('[data-testid="app-bar-back"]')) {
+      for (let node = control.parentElement; node && node !== currentColumn; node = node.parentElement) {
+        if (getComputedStyle(node).position !== "sticky") continue;
+        node.setAttribute("data-wo-sticky", "");
+        break;
+      }
+    }
     if (control.matches('[data-testid="tweetTextarea_0"]')) markReply(control);
     if (control.matches('[data-testid="tweetButtonInline"]') && !control.closest("[data-wo-reply]")) {
       const editor = currentColumn.querySelector('[data-testid="tweetTextarea_0"]');
